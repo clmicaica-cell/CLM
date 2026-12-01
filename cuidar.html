@@ -102,6 +102,14 @@ async function cargar() {
   const q = { activas: '&estado=neq.respondida', conversar: '&quiere_conversar=is.true&estado=neq.respondida',
               respondida: '&estado=eq.respondida', todas: '' }[filtro];
   const lista = $('lista'); lista.innerHTML = '';
+  try {
+    const r = await fetch(SB_URL + '/rest/v1/rpc/es_admin', { method: 'POST', body: '{}', headers: { apikey: SB_KEY,
+      Authorization: 'Bearer ' + await token(), 'Content-Type': 'application/json' } });
+    if (r.ok && (await r.json()) === false) {
+      lista.innerHTML = '<p class="vacio">Tu usuario todavía no tiene permiso para ver las peticiones. Pídele a quien administra CLM que te lo dé.</p>';
+      return;
+    }
+  } catch (e) {}
   let filas;
   try { filas = await api('?select=*&order=id.desc&limit=300' + q); }
   catch (e) { lista.innerHTML = '<p class="vacio">No se pudo cargar. ¿Tu usuario es del equipo?</p>'; return; }
