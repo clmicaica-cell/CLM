@@ -1,0 +1,36 @@
+name: Mantener Supabase despierto
+
+# Supabase (plan gratis) pausa el proyecto si pasa 7 dias sin actividad.
+# Esto le hace una consulta cada 3 dias. El dia 1 de cada mes ademas guarda
+# un archivito para que GitHub no apague este Action por falta de actividad.
+
+on:
+  schedule:
+    - cron: "17 13 */3 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar Supabase
+        run: |
+          r=$(curl -sS --fail-with-body -X POST \
+            "https://sscqpdzcollwtyjsanvk.supabase.co/rest/v1/rpc/total_peticiones" \
+            -H "apikey: sb_publishable_fsoHc80RMKAzF4U5k6GveA_QjCioa-2" \
+            -H "Content-Type: application/json" -d '{}')
+          echo "Supabase respondio: $r peticiones"
+
+      - name: Mantener activo el repo (dia 1 de cada mes)
+        run: |
+          if [ "$(date -u +%d)" != "01" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then exit 0; fi
+          git clone -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" repo
+          cd repo
+          date -u +"%Y-%m-%d %H:%M UTC" > .github/ultima-visita.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/ultima-visita.txt
+          git commit -qm "Mantener activo" && git push -q || true
