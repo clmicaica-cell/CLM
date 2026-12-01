@@ -251,8 +251,8 @@
     </form>
     <div class="gracias" id="gracias" role="status" aria-live="polite">
       <div class="vela" aria-hidden="true"></div>
-      <h3>Ya estamos orando por ti</h3>
-      <p id="graciasTexto">Recibimos tu petición. No estás sol@.</p>
+      <h3>Tu petición ha llegado</h3>
+      <p id="graciasTexto">Estaremos orando por ti.</p>
       <button type="button" id="otra">Enviar otra petición</button>
     </div>
   </div>
@@ -395,8 +395,7 @@ f.addEventListener('submit', async e => {
   await espera(sinMovimiento ? 0 : 500);
   f.classList.add('subiendo');
   const n = nombre.value.trim().split(' ')[0];
-  graciasTexto.textContent = (n ? n + ', r' : 'R') + 'ecibimos tu petición. ' +
-    (quiere ? 'Alguien de CLM te escribirá pronto. ' : '') + 'No estás sol@.';
+  graciasTexto.textContent = (n ? n + ', e' : 'E') + 'staremos orando por ti.';
   await espera(sinMovimiento ? 0 : 700);
   gracias.classList.add('ver');
   total();
